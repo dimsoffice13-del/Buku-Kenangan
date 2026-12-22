@@ -1,0 +1,2055 @@
+/* ============================================================================
+   GAYA VINTAGE ROMANTIS — BUKU KENANGAN INTERAKTIF
+   ============================================================================ */
+
+:root {
+  --bg-studio: #1a100e;
+  --bg-studio-glow: #341d19;
+  --burgundy-deep: #430f0f;
+  --burgundy-mid: #5a1818;
+  --burgundy-rich: #6a1d1d;
+  --cream-paper: #f2e8d9;
+  --cream-parchment: #e8dac4;
+  --cream-warm: #f7f1e7;
+  --espresso: #2d1e17;
+  --olive-moss: #5c6533;
+  --cocoa-dark: #32241a;
+  --gold-soft: #dfc292;
+  --gold-bright: #f2dcaf;
+  --ink-dark: #2a1f1a;
+  --wax-red: #8c1719;
+
+  --page-w: 440px;
+  --page-h: 600px;
+  --book-scale: 1;
+  --flip-duration: 0.85s;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 45%, var(--bg-studio-glow) 0%, var(--bg-studio) 68%, #0f0908 100%);
+  color: var(--cream-warm);
+  font-family: "Cormorant Garamond", Georgia, serif;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Canvas Partikel Latar Belakang */
+#ambient-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ============================================================================
+   LAYAR KUNCI PIN / TANGGAL SPESIAL
+   ============================================================================ */
+.lock-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: radial-gradient(circle at center, #380e0e 0%, #160908 75%, #0c0605 100%);
+  transform: translateZ(600px);
+}
+
+body.is-locked .app-shell {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.lock-card {
+  width: 100%;
+  max-width: 390px;
+  background: linear-gradient(160deg, #521414 0%, #310a0a 100%);
+  border: 1px solid rgba(223, 194, 146, 0.35);
+  border-radius: 20px;
+  padding: 32px 26px 26px;
+  text-align: center;
+  box-shadow: 0 24px 65px rgba(0, 0, 0, 0.65), inset 0 0 0 6px rgba(223, 194, 146, 0.06);
+  position: relative;
+}
+
+.lock-card.shake {
+  animation: shakeX 0.42s ease;
+}
+
+.lock-seal {
+  width: 62px;
+  height: 62px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #b32629, #690e10 75%);
+  border: 2px solid rgba(242, 220, 175, 0.4);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45), inset 0 2px 5px rgba(255, 255, 255, 0.2);
+}
+
+.lock-icon {
+  font-size: 24px;
+}
+
+.lock-title {
+  font-family: "Great Vibes", cursive;
+  font-size: 36px;
+  font-weight: 400;
+  color: var(--gold-bright);
+  line-height: 1.1;
+  margin-bottom: 6px;
+}
+
+.lock-subtitle {
+  font-size: 16px;
+  color: rgba(247, 241, 231, 0.82);
+  margin-bottom: 20px;
+  line-height: 1.35;
+}
+
+.pin-dots {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.pin-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1.8px solid var(--gold-soft);
+  background: transparent;
+  transition: transform 0.18s ease, background 0.18s ease;
+}
+
+.pin-dot.filled {
+  background: var(--gold-bright);
+  transform: scale(1.18);
+  box-shadow: 0 0 10px rgba(242, 220, 175, 0.5);
+}
+
+.lock-feedback {
+  min-height: 22px;
+  font-size: 14px;
+  color: #ffb8b8;
+  margin-bottom: 12px;
+  font-style: italic;
+}
+
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  max-width: 260px;
+  margin: 0 auto;
+}
+
+.key-btn {
+  height: 52px;
+  border-radius: 14px;
+  border: 1px solid rgba(223, 194, 146, 0.28);
+  background: rgba(255, 248, 238, 0.08);
+  color: var(--cream-warm);
+  font-family: "Courier Prime", monospace;
+  font-size: 20px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.16s ease, border-color 0.16s ease;
+}
+
+.key-btn:hover {
+  background: rgba(223, 194, 146, 0.2);
+  border-color: var(--gold-soft);
+}
+
+.key-btn:active {
+  transform: scale(0.94);
+}
+
+.key-action {
+  font-size: 18px;
+  color: var(--gold-bright);
+}
+
+.lock-hint {
+  margin-top: 14px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px dashed rgba(223, 194, 146, 0.35);
+  font-size: 14px;
+  color: var(--gold-bright);
+}
+
+/* ============================================================================
+   APP SHELL — TOPBAR & BOTTOMBAR
+   ============================================================================ */
+.app-shell {
+  position: relative;
+  z-index: 2;
+  isolation: isolate;
+  transform: translateZ(0);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.topbar {
+  height: 58px;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: linear-gradient(180deg, rgba(16, 9, 8, 0.86) 0%, rgba(16, 9, 8, 0.35) 100%);
+  border-bottom: 1px solid rgba(223, 194, 146, 0.14);
+  backdrop-filter: blur(8px);
+  z-index: 30;
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.brand-heart {
+  color: #c94646;
+  font-size: 18px;
+  filter: drop-shadow(0 0 6px rgba(201, 70, 70, 0.5));
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.topbar-title {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  color: var(--cream-warm);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topbar-subtitle {
+  font-size: 12px;
+  color: rgba(223, 194, 146, 0.72);
+  font-style: italic;
+}
+
+/* Mini Floating Music Pill */
+.mini-player {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 14px 6px 8px;
+  border-radius: 999px;
+  background: rgba(255, 248, 238, 0.08);
+  border: 1px solid rgba(223, 194, 146, 0.25);
+  color: var(--cream-warm);
+  font-family: "Cormorant Garamond", serif;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+  max-width: 260px;
+}
+
+.mini-player:hover {
+  background: rgba(223, 194, 146, 0.16);
+  border-color: var(--gold-soft);
+}
+
+.mini-disc {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle, #181818 0 2px, #2b2b2b 2px 3px);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  position: relative;
+  flex-shrink: 0;
+}
+
+.mini-disc::after {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border-radius: 50%;
+  background: #b83232;
+}
+
+.mini-player.playing .mini-disc {
+  animation: spin 3.2s linear infinite;
+}
+
+.mini-track-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mini-play-icon {
+  font-size: 11px;
+  color: var(--gold-bright);
+  flex-shrink: 0;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tool-btn {
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(223, 194, 146, 0.2);
+  background: rgba(255, 248, 238, 0.06);
+  color: var(--cream-warm);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: "Cormorant Garamond", serif;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.tool-btn:hover,
+.tool-btn.active {
+  background: rgba(223, 194, 146, 0.18);
+  border-color: var(--gold-soft);
+  color: var(--gold-bright);
+}
+
+/* ============================================================================
+   PANGGUNG BUKU 3D (STAGE)
+   ============================================================================ */
+.stage {
+  flex: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 12px 54px;
+}
+
+.book-viewport {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  perspective: 2400px;
+  transition: transform 0.35s ease;
+}
+
+.book-viewport.zoomed {
+  transform: scale(1.16);
+}
+
+/* Panah Kiri Kanan Samping Buku */
+.side-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(223, 194, 146, 0.28);
+  background: rgba(20, 11, 10, 0.7);
+  color: var(--gold-bright);
+  font-size: 28px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  z-index: 25;
+  backdrop-filter: blur(6px);
+  transition: all 0.2s ease;
+}
+
+.side-nav:hover:not(:disabled) {
+  background: rgba(106, 29, 29, 0.9);
+  border-color: var(--gold-bright);
+  transform: translateY(-50%) scale(1.08);
+}
+
+.side-nav:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+
+.side-prev {
+  left: 14px;
+}
+
+.side-next {
+  right: 14px;
+}
+
+/* ============================================================================
+   MESIN FLIPBOOK 3D DESKTOP (SPREAD 2 HALAMAN)
+   ============================================================================ */
+.book-3d {
+  width: calc(var(--page-w) * 2);
+  height: var(--page-h);
+  position: relative;
+  transform-style: preserve-3d;
+  transform: scale(var(--book-scale));
+  transition: transform 0.65s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+/* Pusatkan sampul depan, tengah bentangan, dan sampul belakang */
+.book-3d.state-cover {
+  transform: scale(var(--book-scale)) translateX(-25%);
+}
+
+.book-3d.state-open {
+  transform: scale(var(--book-scale)) translateX(0%);
+}
+
+.book-3d.state-back {
+  transform: scale(var(--book-scale)) translateX(25%);
+}
+
+/* Bayangan alas buku */
+.book-3d::before {
+  content: "";
+  position: absolute;
+  inset: 14px 10px -18px 10px;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.68) 0%, transparent 72%);
+  transform: translateZ(-20px);
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+.book-3d.state-cover::before {
+  left: 50%;
+}
+
+.book-3d.state-back::before {
+  right: 50%;
+}
+
+.sheet {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 50%;
+  height: 100%;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transition: transform var(--flip-duration) cubic-bezier(0.45, 0.05, 0.22, 0.98);
+  cursor: pointer;
+}
+
+.sheet.flipped {
+  transform: rotateY(-180deg);
+}
+
+.sheet-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+  border-radius: 3px 10px 10px 3px;
+  box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.12), 0 4px 18px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+.sheet.is-active-right .sheet-front,
+.sheet.is-active-left .sheet-back {
+  pointer-events: auto;
+}
+
+.sheet-back {
+  transform: rotateY(180deg);
+  border-radius: 10px 3px 3px 10px;
+}
+
+/* Lipatan bayangan tulang punggung buku */
+.sheet-front::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 34px;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.34) 0%, rgba(0, 0, 0, 0.1) 40%, transparent 100%);
+  pointer-events: none;
+  z-index: 12;
+}
+
+.sheet-back::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 34px;
+  background: linear-gradient(270deg, rgba(0, 0, 0, 0.34) 0%, rgba(0, 0, 0, 0.1) 40%, transparent 100%);
+  pointer-events: none;
+  z-index: 12;
+}
+
+/* Efek sudut halaman terlipat tipis saat hover */
+.page-corner-hint {
+  position: absolute;
+  bottom: 10px;
+  right: 12px;
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  opacity: 0.55;
+  pointer-events: none;
+  z-index: 15;
+}
+
+.sheet-back .page-corner-hint {
+  right: auto;
+  left: 12px;
+}
+
+/* ============================================================================
+   DESAIN SETIAP HALAMAN (12 MUKA PERSIS GAYA VIDEO)
+   ============================================================================ */
+.page-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* --- SAMPUL DEPAN & BELAKANG (Burgundy Tekstur Kayu / Kulit) --- */
+.cover-surface {
+  background-color: #460e0e;
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.015) 0px,
+      rgba(255, 255, 255, 0.015) 2px,
+      rgba(0, 0, 0, 0.06) 2px,
+      rgba(0, 0, 0, 0.06) 5px
+    ),
+    radial-gradient(circle at 35% 30%, rgba(130, 32, 32, 0.5), rgba(38, 6, 6, 0.85));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 36px 30px;
+  color: var(--cream-warm);
+}
+
+.cover-frame {
+  position: absolute;
+  inset: 14px;
+  border: 1px solid rgba(223, 194, 146, 0.22);
+  border-radius: 6px;
+  pointer-events: none;
+}
+
+.cover-script {
+  font-family: "Great Vibes", cursive;
+  font-size: 38px;
+  font-weight: 400;
+  color: var(--cream-warm);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+  line-height: 1.05;
+}
+
+.cover-script-top {
+  align-self: flex-start;
+  margin-left: 34px;
+  margin-bottom: 10px;
+}
+
+.cover-script-bottom {
+  align-self: flex-end;
+  margin-right: 34px;
+  margin-top: 12px;
+}
+
+.cover-photo-wrap {
+  position: relative;
+  width: 175px;
+  height: 215px;
+  padding: 7px;
+  background: #ebe0d0;
+  border-radius: 4px;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55);
+  transform: rotate(-1.5deg);
+}
+
+.cover-back .cover-photo-wrap {
+  width: 158px;
+  height: 270px;
+}
+
+.cover-photo-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(100%) contrast(1.08);
+  display: block;
+}
+
+/* Segel Lilin Emas / Merah */
+.wax-seal {
+  position: absolute;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, #9b2123 0%, #5e0c0e 75%, #3d0506 100%);
+  border: 2px solid rgba(242, 220, 175, 0.35);
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.6), inset 0 2px 4px rgba(255, 255, 255, 0.2);
+  display: grid;
+  place-items: center;
+  font-family: "Cormorant Garamond", serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: rgba(242, 220, 175, 0.92);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+}
+
+.cover-wax {
+  bottom: -16px;
+  left: -24px;
+  transform: rotate(-12deg);
+}
+
+.cover-sparkle {
+  position: absolute;
+  top: -12px;
+  right: -14px;
+  color: var(--gold-bright);
+  font-size: 20px;
+  filter: drop-shadow(0 0 6px rgba(242, 220, 175, 0.65));
+}
+
+.cover-caption {
+  margin-top: 24px;
+  font-size: 14px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: rgba(223, 194, 146, 0.8);
+}
+
+.cover-cta {
+  position: absolute;
+  bottom: 22px;
+  font-size: 13px;
+  font-style: italic;
+  color: rgba(247, 241, 231, 0.65);
+  animation: pulseSoft 2.4s ease-in-out infinite;
+}
+
+/* --- HALAMAN 2: KOLASE HATI KERTAS PERKAMEN --- */
+.parchment-page {
+  background: radial-gradient(circle at 50% 45%, #efe3ce 0%, #dfc9a7 78%, #cbb189 100%);
+  color: var(--ink-dark);
+}
+
+.heart-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.heart-center-copy {
+  position: absolute;
+  top: 52%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  width: 192px;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.heart-center-copy h2 {
+  font-family: "Great Vibes", cursive;
+  font-size: 25px;
+  font-weight: 400;
+  color: #3d1d17;
+  line-height: 1.12;
+}
+
+.heart-center-copy p {
+  margin-top: 4px;
+  font-size: 12px;
+  font-style: italic;
+  color: #6b4e41;
+}
+
+.heart-thumb {
+  position: absolute;
+  width: 62px;
+  height: 70px;
+  padding: 4px 4px 10px;
+  background: #fdfaf4;
+  border-radius: 2px;
+  box-shadow: 0 4px 10px rgba(45, 25, 15, 0.28);
+  transform: translate(-50%, -50%) rotate(var(--rot, 0deg));
+  cursor: pointer;
+  transition: transform 0.22s ease, box-shadow 0.22s ease, z-index 0s;
+  z-index: 5;
+}
+
+.heart-thumb:hover {
+  transform: translate(-50%, -50%) scale(1.26) rotate(0deg);
+  box-shadow: 0 10px 22px rgba(45, 25, 15, 0.45);
+  z-index: 18;
+}
+
+.heart-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* --- HALAMAN 3: DUA POLAROID KENANGAN --- */
+.polaroid-page {
+  background-color: #1f1c1a;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  padding: 26px;
+}
+
+.page-backdrop-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(100%) brightness(0.45);
+  pointer-events: none;
+}
+
+.polaroid-card {
+  position: relative;
+  z-index: 6;
+  width: 268px;
+  background: #faf6ef;
+  padding: 12px 12px 16px;
+  border: none;
+  border-radius: 2px;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+  transition: transform 0.28s ease, box-shadow 0.28s ease;
+}
+
+.polaroid-card:first-of-type {
+  transform: rotate(-2.5deg);
+}
+
+.polaroid-card:last-of-type {
+  transform: rotate(2.2deg);
+}
+
+.polaroid-card:hover {
+  transform: scale(1.05) rotate(0deg);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.7);
+  z-index: 10;
+}
+
+.polaroid-img-box {
+  width: 100%;
+  height: 162px;
+  overflow: hidden;
+  background: #231e1b;
+}
+
+.polaroid-img-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: sepia(12%) contrast(1.04);
+  display: block;
+}
+
+.polaroid-caption-row {
+  margin-top: 10px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--ink-dark);
+}
+
+.polaroid-caption {
+  font-family: "Caveat", cursive;
+  font-size: 21px;
+  font-weight: 600;
+  color: #2f241f;
+}
+
+.polaroid-date {
+  font-family: "Courier Prime", monospace;
+  font-size: 11px;
+  color: #7c6b60;
+}
+
+/* Selotip Kertas (Washi Tape) */
+.washi-tape {
+  position: absolute;
+  width: 58px;
+  height: 18px;
+  background: rgba(236, 222, 198, 0.72);
+  border-left: 1px dashed rgba(120, 95, 70, 0.25);
+  border-right: 1px dashed rgba(120, 95, 70, 0.25);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.16);
+  pointer-events: none;
+}
+
+.tape-left {
+  top: -8px;
+  left: 14px;
+  transform: rotate(-18deg);
+}
+
+.tape-right {
+  top: -8px;
+  right: 14px;
+  transform: rotate(16deg);
+}
+
+/* --- HALAMAN 4: CERITA & POTONGAN FOTO MATA --- */
+.story-page {
+  background: linear-gradient(155deg, #561313 0%, #3d0b0b 100%);
+  color: #f4eadc;
+  padding: 28px 26px 24px;
+  display: flex;
+  flex-direction: column;
+}
+
+.story-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.story-heading h2 {
+  font-family: "Great Vibes", cursive;
+  font-size: 30px;
+  font-weight: 400;
+  line-height: 1.05;
+  color: var(--cream-warm);
+}
+
+.story-heading .indent {
+  padding-left: 24px;
+  color: var(--gold-bright);
+}
+
+.eyes-strip {
+  width: 175px;
+  height: 52px;
+  border: 2px solid #e6d6c1;
+  background: #1a1210;
+  overflow: hidden;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.eyes-strip:hover {
+  transform: scale(1.06);
+}
+
+.eyes-strip img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.story-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  flex: 1;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.story-col {
+  font-size: 13.5px;
+  line-height: 1.56;
+  text-align: justify;
+  color: rgba(244, 234, 220, 0.92);
+}
+
+.story-col p + p {
+  margin-top: 10px;
+}
+
+/* --- HALAMAN 5: POLKADOT HIJAU ZAITUN + 2 FOTO SOBEKAN --- */
+.olive-dots-page {
+  background-color: var(--olive-moss);
+  background-image: radial-gradient(#262a14 14%, transparent 15%);
+  background-size: 46px 46px;
+  padding: 26px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+
+.olive-note {
+  background: rgba(247, 241, 231, 0.92);
+  color: var(--ink-dark);
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-style: italic;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.cutout-card {
+  position: relative;
+  width: 280px;
+  height: 196px;
+  padding: 8px;
+  background: #f5efe4;
+  border-radius: 18px 6px 22px 8px;
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.cutout-card:nth-child(2) {
+  transform: rotate(-3deg) translateX(-14px);
+}
+
+.cutout-card:nth-child(3) {
+  transform: rotate(3.5deg) translateX(14px);
+}
+
+.cutout-card:hover {
+  transform: scale(1.05) rotate(0deg) !important;
+  z-index: 10;
+}
+
+.cutout-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 12px 4px 16px 4px;
+  display: block;
+}
+
+.cutout-tag {
+  position: absolute;
+  bottom: 14px;
+  left: 16px;
+  background: rgba(24, 18, 15, 0.78);
+  color: var(--cream-warm);
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  letter-spacing: 0.4px;
+}
+
+/* --- HALAMAN 6: GARIS VERTIKAL POTRET & 3 MINI FILMSTRIP --- */
+.striped-portrait-page {
+  background: repeating-linear-gradient(
+    90deg,
+    #2e221b 0px,
+    #2e221b 24px,
+    #c6b8a3 24px,
+    #c6b8a3 48px
+  );
+  padding: 26px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.portrait-main-wrap {
+  position: relative;
+  width: 265px;
+  height: 390px;
+  background: #f6efe4;
+  padding: 10px 10px 28px;
+  border-radius: 4px;
+  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.52);
+  transform: rotate(-1.8deg);
+  cursor: pointer;
+  transition: transform 0.25s ease;
+}
+
+.portrait-main-wrap:hover {
+  transform: scale(1.03) rotate(0deg);
+}
+
+.portrait-main-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.portrait-label {
+  position: absolute;
+  bottom: 5px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-family: "Caveat", cursive;
+  font-size: 20px;
+  color: var(--ink-dark);
+}
+
+.star-deco {
+  position: absolute;
+  color: #1c1512;
+  font-size: 22px;
+  text-shadow: 0 0 8px rgba(255, 255, 255, 0.45);
+  pointer-events: none;
+}
+
+.star-1 { top: -12px; left: -10px; transform: rotate(-15deg); }
+.star-2 { top: 44px; right: -14px; font-size: 26px; }
+
+.mini-strip-col {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  z-index: 4;
+}
+
+.mini-frame {
+  width: 96px;
+  height: 106px;
+  background: #f8f2e8;
+  padding: 5px 5px 14px;
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+  transition: transform 0.22s ease;
+}
+
+.mini-frame:nth-child(odd) { transform: rotate(2.5deg); }
+.mini-frame:nth-child(even) { transform: rotate(-2.5deg); }
+
+.mini-frame:hover {
+  transform: scale(1.12) rotate(0deg);
+}
+
+.mini-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* --- HALAMAN 7: POLKADOT COKELAT DAFTAR ALASAN --- */
+.cocoa-dots-page {
+  background-color: #2f2017;
+  background-image: radial-gradient(rgba(235, 222, 200, 0.86) 17%, transparent 18%);
+  background-size: 62px 62px;
+  padding: 24px 24px 32px;
+  display: flex;
+  flex-direction: column;
+}
+
+.poem-sheet {
+  flex: 1;
+  background: rgba(34, 22, 16, 0.86);
+  backdrop-filter: blur(2px);
+  border: 1px solid rgba(223, 194, 146, 0.3);
+  border-radius: 12px;
+  padding: 20px 20px 16px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+}
+
+.poem-title {
+  font-family: "Great Vibes", cursive;
+  font-size: 29px;
+  font-weight: 400;
+  color: var(--gold-bright);
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+.poem-list {
+  flex: 1;
+  overflow-y: auto;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-right: 6px;
+}
+
+.poem-list li {
+  font-size: 13.5px;
+  line-height: 1.42;
+  color: rgba(247, 241, 231, 0.92);
+  display: flex;
+  gap: 8px;
+}
+
+.poem-list li::before {
+  content: "♥";
+  color: #cf5656;
+  font-size: 11px;
+  margin-top: 3px;
+  flex-shrink: 0;
+}
+
+.poem-sign {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(223, 194, 146, 0.3);
+  font-size: 13px;
+  font-style: italic;
+  text-align: center;
+  color: var(--gold-soft);
+}
+
+/* --- HALAMAN 8: JEJAK LOKASI (PIN PETA) --- */
+.places-page {
+  background: #1b1a18;
+  position: relative;
+}
+
+.places-banner {
+  position: relative;
+  z-index: 4;
+  margin: 22px auto 0;
+  width: fit-content;
+  padding: 6px 18px;
+  border-radius: 999px;
+  background: rgba(24, 16, 14, 0.78);
+  border: 1px solid rgba(223, 194, 146, 0.45);
+  font-family: "Great Vibes", cursive;
+  font-size: 27px;
+  color: var(--gold-bright);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+}
+
+.map-pin {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  z-index: 6;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: transform 0.22s ease;
+}
+
+.map-pin:hover {
+  transform: translate(-50%, -108%) scale(1.12);
+  z-index: 15;
+}
+
+.pin-bubble {
+  width: 78px;
+  height: 78px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  background: #faf5eb;
+  padding: 5px;
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.55);
+  border: 2px solid var(--gold-soft);
+  overflow: hidden;
+}
+
+.pin-bubble img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  transform: rotate(45deg);
+  display: block;
+}
+
+.pin-label {
+  margin-top: 10px;
+  background: rgba(24, 16, 14, 0.85);
+  color: var(--cream-warm);
+  font-size: 12px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(223, 194, 146, 0.35);
+  white-space: nowrap;
+}
+
+/* --- HALAMAN 9: VINYL RECORD & PLAYLIST INTERAKTIF --- */
+.vinyl-page {
+  background: linear-gradient(175deg, #f8f2e9 0%, #ede1cf 100%);
+  color: var(--ink-dark);
+  padding: 22px 24px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.vinyl-header {
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.vinyl-header .prefix {
+  font-family: "Cormorant Garamond", serif;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  color: #4a352d;
+  display: block;
+}
+
+.vinyl-header .highlight {
+  font-family: "Great Vibes", cursive;
+  font-size: 36px;
+  color: #5c1616;
+  line-height: 0.95;
+}
+
+.turntable {
+  position: relative;
+  width: 212px;
+  height: 212px;
+  margin: 2px auto 10px;
+  display: grid;
+  place-items: center;
+}
+
+.vinyl-disc {
+  width: 198px;
+  height: 198px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, transparent 36%, rgba(255, 255, 255, 0.05) 37%, transparent 38%),
+    repeating-radial-gradient(circle, #141414 0px, #141414 3px, #232323 4px, #171717 6px);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.42);
+  position: relative;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  animation: spin 5.5s linear infinite;
+  animation-play-state: paused;
+}
+
+.vinyl-disc.spinning {
+  animation-play-state: running;
+}
+
+.vinyl-covers-ring {
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  border: 4px solid #121212;
+  position: relative;
+}
+
+.vinyl-covers-ring img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.vinyl-spindle {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #f5efe6;
+  border: 5px solid #2b211c;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.3);
+}
+
+/* Lengan Pemutar Vinyl (Tonearm) */
+.tonearm {
+  position: absolute;
+  top: 4px;
+  right: -4px;
+  width: 18px;
+  height: 102px;
+  transform-origin: 9px 10px;
+  transform: rotate(-28deg);
+  transition: transform 0.5s cubic-bezier(0.3, 1.1, 0.4, 1);
+  pointer-events: none;
+  z-index: 6;
+}
+
+.tonearm.engaged {
+  transform: rotate(12deg);
+}
+
+.tonearm-base {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #d6c3a5, #7d674a);
+  border: 2px solid #3a2d22;
+}
+
+.tonearm-rod {
+  width: 4px;
+  height: 78px;
+  margin: -2px auto 0;
+  background: linear-gradient(90deg, #b8a386, #e6d7be, #8f7a5d);
+  border-radius: 2px;
+}
+
+.tonearm-head {
+  width: 12px;
+  height: 16px;
+  margin: -2px auto 0;
+  background: #2b221e;
+  border-radius: 2px;
+}
+
+.tracklist {
+  width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  overflow-y: auto;
+}
+
+.track-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: rgba(92, 22, 22, 0.06);
+  border: 1px solid rgba(92, 22, 22, 0.12);
+  cursor: pointer;
+  transition: all 0.18s ease;
+  text-align: left;
+  font-family: "Cormorant Garamond", serif;
+}
+
+.track-row:hover {
+  background: rgba(92, 22, 22, 0.14);
+}
+
+.track-row.active {
+  background: #5c1616;
+  color: var(--cream-warm);
+  border-color: #5c1616;
+}
+
+.track-num {
+  font-family: "Courier Prime", monospace;
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 0.75;
+}
+
+.track-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.track-name {
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.track-artist {
+  font-size: 12px;
+  opacity: 0.78;
+}
+
+.track-status {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* --- HALAMAN 10: AMPLOP SURAT INTERAKTIF --- */
+.envelope-page {
+  background: repeating-linear-gradient(
+    90deg,
+    #3d2e22 0px,
+    #3d2e22 18px,
+    #e5d9c7 18px,
+    #e5d9c7 36px
+  );
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  gap: 24px;
+}
+
+.envelope-wrap {
+  position: relative;
+  width: 310px;
+  height: 215px;
+  cursor: pointer;
+  perspective: 900px;
+  filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.48));
+  transition: transform 0.25s ease;
+}
+
+.envelope-wrap:hover {
+  transform: translateY(-4px) scale(1.02);
+}
+
+.env-back {
+  position: absolute;
+  inset: 0;
+  background: #f5ecdc;
+  border-radius: 4px;
+  border: 1px solid #d4c3aa;
+}
+
+.env-letter-preview {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 14px;
+  height: 170px;
+  background: #fffaf0;
+  border: 1px solid #dfd1ba;
+  padding: 16px;
+  color: #4f3a2c;
+  font-family: "Caveat", cursive;
+  font-size: 15px;
+  line-height: 1.35;
+  overflow: hidden;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 2;
+}
+
+.envelope-wrap.opened .env-letter-preview {
+  transform: translateY(-76px);
+}
+
+.env-pocket {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: 4px;
+}
+
+.env-pocket::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 100%;
+  background: linear-gradient(180deg, #ede0cc 0%, #f7efe2 100%);
+  clip-path: polygon(0 28%, 50% 62%, 100% 28%, 100% 100%, 0 100%);
+}
+
+.env-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 58%;
+  background: linear-gradient(180deg, #f3e8d6, #e5d5bc);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: top center;
+  transition: transform 0.5s ease;
+  z-index: 4;
+  border-top: 1px solid #d5c3a8;
+}
+
+.envelope-wrap.opened .env-flap {
+  transform: rotateX(170deg);
+  z-index: 1;
+}
+
+.env-wax-heart {
+  position: absolute;
+  bottom: 54px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 28%, #c9262a, #720d10 80%);
+  border: 2px solid rgba(255, 224, 180, 0.35);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.4);
+  display: grid;
+  place-items: center;
+  color: #f9d8c8;
+  font-size: 22px;
+  z-index: 5;
+  transition: transform 0.35s ease, opacity 0.35s ease;
+  animation: pulseWax 2s ease-in-out infinite;
+}
+
+@keyframes pulseWax {
+  0%, 100% { transform: translateX(-50%) scale(1); }
+  50% { transform: translateX(-50%) scale(1.07); }
+}
+
+.envelope-wrap.opened .env-wax-heart {
+  transform: translateX(-50%) scale(0.75);
+  opacity: 0;
+}
+
+.env-prompt {
+  background: rgba(24, 15, 11, 0.84);
+  color: var(--gold-bright);
+  padding: 7px 16px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-style: italic;
+  border: 1px solid rgba(223, 194, 146, 0.35);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+}
+
+/* --- HALAMAN 11: SURAT PENUTUP ("Untuk Kekasihku,") --- */
+.final-letter-page {
+  background: linear-gradient(180deg, #4b1010 0%, #3a0a0a 75%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 32px 26px 0;
+}
+
+.final-letter-title {
+  font-family: "Great Vibes", cursive;
+  font-size: 38px;
+  font-weight: 400;
+  color: var(--cream-warm);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+
+.scalloped-card {
+  width: 100%;
+  flex: 1;
+  margin: 14px 0 24px;
+  background: #f5ecdc;
+  color: #2f2018;
+  padding: 24px 22px;
+  border-radius: 6px;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+  border: 3px dotted #cbb89d;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.scalloped-body {
+  font-size: 14.5px;
+  line-height: 1.6;
+  text-align: justify;
+  white-space: pre-line;
+}
+
+.scalloped-sign {
+  margin-top: 16px;
+  text-align: right;
+  font-family: "Great Vibes", cursive;
+  font-size: 26px;
+  color: #5c1616;
+}
+
+.wainscot-border {
+  width: calc(100% + 52px);
+  height: 52px;
+  background: repeating-linear-gradient(
+    90deg,
+    #2d2119 0px,
+    #2d2119 16px,
+    #dfd1bc 16px,
+    #dfd1bc 32px
+  );
+  border-top: 3px solid rgba(223, 194, 146, 0.35);
+}
+
+/* ============================================================================
+   BILAH NAVIGASI BAWAH
+   ============================================================================ */
+.bottombar {
+  height: 62px;
+  padding: 0 20px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  z-index: 30;
+}
+
+.nav-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: rgba(18, 10, 9, 0.78);
+  border: 1px solid rgba(223, 194, 146, 0.25);
+  backdrop-filter: blur(8px);
+}
+
+.nav-icon-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: var(--gold-bright);
+  font-size: 16px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background 0.16s ease;
+}
+
+.nav-icon-btn:hover:not(:disabled) {
+  background: rgba(223, 194, 146, 0.18);
+}
+
+.nav-icon-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.page-indicator {
+  font-size: 14px;
+  color: var(--cream-warm);
+  min-width: 155px;
+  text-align: center;
+}
+
+.progress-dots {
+  display: flex;
+  gap: 6px;
+}
+
+.progress-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(223, 194, 146, 0.28);
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.progress-dot.active {
+  background: var(--gold-bright);
+  transform: scale(1.35);
+}
+
+/* ============================================================================
+   DRAWER DAFTAR HALAMAN & MODAL LIGHTBOX / SURAT
+   ============================================================================ */
+.thumbs-drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(360px, 92vw);
+  background: #180d0c;
+  border-left: 1px solid rgba(223, 194, 146, 0.28);
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  padding: 18px;
+  animation: slideInRight 0.25s ease;
+}
+
+.drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(223, 194, 146, 0.18);
+}
+
+.drawer-header h2 {
+  font-size: 20px;
+  color: var(--gold-bright);
+}
+
+.thumbs-grid {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.thumb-item {
+  background: rgba(255, 248, 238, 0.05);
+  border: 1px solid rgba(223, 194, 146, 0.2);
+  border-radius: 10px;
+  padding: 12px 10px;
+  text-align: left;
+  color: var(--cream-warm);
+  font-family: "Cormorant Garamond", serif;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.thumb-item:hover,
+.thumb-item.active {
+  background: rgba(106, 29, 29, 0.55);
+  border-color: var(--gold-bright);
+}
+
+.thumb-badge {
+  font-family: "Courier Prime", monospace;
+  font-size: 11px;
+  color: var(--gold-soft);
+  margin-bottom: 4px;
+}
+
+.thumb-name {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  background: rgba(10, 6, 5, 0.94);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.close-modal-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(223, 194, 146, 0.35);
+  background: rgba(24, 14, 12, 0.78);
+  color: var(--cream-warm);
+  font-size: 16px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.close-modal-btn:hover {
+  background: #6a1d1d;
+}
+
+/* Lightbox Polaroid */
+.lightbox-card {
+  max-width: 500px;
+}
+
+.lightbox-close {
+  position: absolute;
+  top: -14px;
+  right: -10px;
+  z-index: 10;
+}
+
+.lightbox-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(223, 194, 146, 0.35);
+  background: rgba(20, 11, 10, 0.78);
+  color: var(--gold-bright);
+  font-size: 26px;
+  cursor: pointer;
+  z-index: 10;
+}
+
+.lightbox-prev { left: -18px; }
+.lightbox-next { right: -18px; }
+
+.lightbox-polaroid {
+  position: relative;
+  width: 100%;
+  background: #faf5eb;
+  padding: 16px 16px 20px;
+  border-radius: 4px;
+  color: var(--ink-dark);
+  box-shadow: 0 28px 65px rgba(0, 0, 0, 0.7);
+}
+
+.lightbox-img-wrap {
+  max-height: 68vh;
+}
+
+.lightbox-img-wrap img {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 65vh;
+  margin: 0 auto;
+  object-fit: contain;
+}
+
+.lightbox-meta {
+  margin-top: 14px;
+}
+
+.lightbox-title {
+  font-family: "Caveat", cursive;
+  font-size: 28px;
+  color: #461212;
+}
+
+.lightbox-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 10px;
+}
+
+.lightbox-tag {
+  font-family: "Courier Prime", monospace;
+  font-size: 12px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(92, 22, 22, 0.1);
+  color: #5c1616;
+}
+
+.lightbox-tag:empty {
+  display: none;
+}
+
+.lightbox-story {
+  font-size: 16px;
+  line-height: 1.5;
+  color: #3a2b24;
+}
+
+/* Modal Surat Terbuka */
+.letter-sheet-modal {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  max-height: 86vh;
+  overflow-y: auto;
+  background: linear-gradient(180deg, #faf3e5 0%, #efe1ca 100%);
+  color: #2f2017;
+  padding: 34px 32px 28px;
+  border-radius: 8px;
+  border: 2px solid #d2be9e;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.72), inset 0 0 36px rgba(150, 110, 60, 0.15);
+}
+
+.letter-sheet-modal .close-modal-btn {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+
+.letter-wax-mini {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  margin: 0 auto 14px;
+  background: radial-gradient(circle at 30% 30%, #bd2327, #6d0d10);
+  color: #fbe1d4;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.modal-letter-salutation {
+  font-family: "Great Vibes", cursive;
+  font-size: 32px;
+  color: #5c1616;
+  margin-bottom: 14px;
+}
+
+.modal-letter-body {
+  font-size: 17px;
+  line-height: 1.65;
+  white-space: pre-line;
+  text-align: justify;
+}
+
+.modal-letter-footer {
+  margin-top: 22px;
+  text-align: right;
+  font-size: 16px;
+}
+
+.modal-letter-signature {
+  font-family: "Great Vibes", cursive;
+  font-size: 28px;
+  color: #5c1616;
+  margin-top: 4px;
+}
+
+/* ============================================================================
+   MODE MOBILE (SINGLE-PAGE INTERACTIVE)
+   ============================================================================ */
+.book-mobile {
+  width: min(410px, 92vw);
+  height: min(580px, 74vh);
+  position: relative;
+  perspective: 1400px;
+}
+
+.mobile-page-card {
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+  transform-origin: left center;
+  animation: mobileTurnIn 0.36s ease;
+}
+
+.mobile-page-card .page-inner {
+  width: 440px;
+  height: 600px;
+  transform-origin: top left;
+}
+
+/* ============================================================================
+   ANIMASI & SCROLLBAR
+   ============================================================================ */
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes pulseSoft {
+  0%, 100% { opacity: 0.72; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.04); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideInRight {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+@keyframes shakeX {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-9px); }
+  40% { transform: translateX(9px); }
+  60% { transform: translateX(-6px); }
+  80% { transform: translateX(6px); }
+}
+
+@keyframes mobileTurnIn {
+  from { opacity: 0.35; transform: rotateY(-14deg) scale(0.97); }
+  to { opacity: 1; transform: rotateY(0deg) scale(1); }
+}
+
+::-webkit-scrollbar {
+  width: 5px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(223, 194, 146, 0.35);
+  border-radius: 4px;
+}
+
+@media (max-width: 760px) {
+  .topbar {
+    padding: 0 10px;
+    gap: 6px;
+  }
+  .topbar-subtitle,
+  .tool-label,
+  #btn-fullscreen {
+    display: none;
+  }
+  .topbar-title {
+    font-size: 15px;
+    max-width: 96px;
+  }
+  .mini-player {
+    max-width: 132px;
+    font-size: 12px;
+    padding: 4px 10px 4px 6px;
+    gap: 6px;
+  }
+  .topbar-actions {
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .tool-btn {
+    width: 31px;
+    height: 31px;
+    padding: 0;
+    justify-content: center;
+  }
+  .stage {
+    padding: 8px 10px;
+  }
+  .side-nav {
+    display: none;
+  }
+  .lightbox-prev { left: 4px; }
+  .lightbox-next { right: 4px; }
+}
+
+@media (max-width: 440px) {
+  .brand-text {
+    display: none;
+  }
+  .mini-player {
+    max-width: 156px;
+  }
+}
